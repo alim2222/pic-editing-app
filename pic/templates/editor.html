@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Image Editor</title>
+
+<style>
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#f1f3f5;
+    padding:40px;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    background:#fff;
+    padding:30px;
+    border-radius:15px;
+}
+h2{text-align:center;color:#e63946}
+input[type=range]{width:100%}
+.preview{text-align:center;margin-top:25px}
+img{max-width:100%;border-radius:12px}
+button{
+    padding:12px 25px;
+    background:#1d3557;
+    color:#fff;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>🖼 Image Editor</h2>
+
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<input type="file" name="image" id="imageInput" required><br><br>
+
+Brightness
+<input type="range" id="brightness" name="brightness" min="0.5" max="2" step="0.1" value="1">
+
+Contrast
+<input type="range" id="contrast" name="contrast" min="0.5" max="2" step="0.1" value="1">
+
+Sharpness
+<input type="range" id="sharpness" name="sharpness" min="0.5" max="2" step="0.1" value="1">
+
+Color
+<input type="range" id="color" name="color" min="0.5" max="2" step="0.1" value="1">
+
+<br><br>
+
+<button type="submit">🎨 Apply & Download</button>
+</form>
+
+<!-- 🔥 Live Preview -->
+<div class="preview">
+    <h3>Live Preview</h3>
+    <img id="previewImg">
+</div>
+
+</div>
+
+<script>
+const imgInput = document.getElementById('imageInput');
+const previewImg = document.getElementById('previewImg');
+
+const brightness = document.getElementById('brightness');
+const contrast = document.getElementById('contrast');
+const color = document.getElementById('color');
+
+imgInput.onchange = () => {
+    const file = imgInput.files[0];
+    previewImg.src = URL.createObjectURL(file);
+};
+
+function applyFilters(){
+    previewImg.style.filter =
+        `brightness(${brightness.value})
+         contrast(${contrast.value})
+         saturate(${color.value})`;
+}
+
+brightness.oninput = applyFilters;
+contrast.oninput = applyFilters;
+color.oninput = applyFilters;
+</script>
+{% if image %}
+<hr>
+<h3>Final Image</h3>
+
+<img src="{{ image }}" width="300"><br><br>
+
+<a href="{{ image }}" download>
+    <button type="button">⬇ Download Image</button>
+</a>
+{% endif %}
+
+</body>
+</html>
